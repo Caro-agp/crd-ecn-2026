@@ -1,0 +1,776 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuaderno de recogida · Estudio de ECN</title>
+
+<style>
+:root {
+  --ink: #183b40;
+  --muted: #51666b;
+  --line: #cfdddd;
+  --accent: #176b65;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #eff5f4;
+  color: var(--ink);
+  font: 17px/1.5 system-ui, Arial, sans-serif;
+}
+main {
+  max-width: 790px;
+  margin: auto;
+  padding: 24px 16px 48px;
+}
+h1 { font-size: 28px; line-height: 1.2; }
+h2 { font-size: 22px; }
+h3 { font-size: 19px; margin-top: 25px; }
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+.field { margin-bottom: 18px; }
+label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+input:not([type=checkbox]), select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid #82999a;
+  border-radius: 8px;
+  font: inherit;
+}
+input:disabled { background: #eef1f1; }
+small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+button {
+  min-height: 46px;
+  padding: 10px 20px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+.notice {
+  background: #fff7dd;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 20px;
+}
+.error {
+  color: #9a132d;
+  background: #fff1f4;
+  padding: 12px;
+  white-space: pre-wrap;
+}
+[hidden] { display: none !important; }
+</style>
+
+<!-- Biblioteca de Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+<main>
+
+<h1>Suplementación con probióticos y enterocolitis necrotizante</h1>
+
+<p>
+Estudio de cohorte retrospectiva.
+Unidad de Neonatología, Hospital Dr. Sótero del Río.
+</p>
+
+<div class="notice">
+Prototipo académico para el seminario.
+Utilizar exclusivamente datos ficticios.
+</div>
+
+<!-- PANTALLA 1: Información y consentimiento -->
+<section class="card" id="screen1">
+
+<h2>Información y consentimiento</h2>
+
+<p>
+Este formulario tiene como finalidad recoger información clínica y nutricional de recién nacidos prematuros para estudiar la asociación entre la suplementación con probióticos y la aparición de enterocolitis necrotizante durante la hospitalización neonatal. Los datos se registrarán mediante un código de estudio, preservando la confidencialidad y restringiendo el acceso al equipo investigador autorizado. La recogida de información estará sujeta a la aprobación del comité de ética, a las autorizaciones institucionales y a los requisitos de consentimiento informado que correspondan. Las consultas relacionadas con el estudio podrán dirigirse al equipo investigador a través de los canales institucionales establecidos.
+</p>
+
+<label>
+<input type="checkbox" id="consentimiento" required>
+He leído la información y acepto continuar con la prueba del formulario.
+</label>
+
+<button id="next1" disabled>Continuar</button>
+
+</section>
+
+<!-- PANTALLA 2: Código de estudio -->
+<section class="card" id="screen2" hidden>
+
+<h2>Código de estudio</h2>
+
+<form id="codeForm">
+
+<label for="codigo">
+Código de estudio del recién nacido *
+</label>
+
+<input
+  id="codigo"
+  name="codigo"
+  type="text"
+  pattern="P[0-9]{3,}"
+  placeholder="P002"
+  autocomplete="off"
+  required
+>
+
+<small>
+Código único asignado por el equipo investigador.
+No introducir datos identificativos.
+</small>
+
+<div class="actions">
+<button type="button" data-back="1">Atrás</button>
+<button type="submit">Continuar</button>
+</div>
+
+</form>
+</section>
+
+<!-- PANTALLA 3: Variables del estudio -->
+<section class="card" id="screen3" hidden>
+
+<h2>Registro de variables</h2>
+
+<p>Los campos marcados con * son obligatorios.</p>
+
+<form id="dataForm" autocomplete="off">
+
+<h3>Intervenciones y alimentación neonatal</h3>
+<div id="exposureFields"></div>
+
+<h3>Desenlace principal</h3>
+<div id="outcomeField"></div>
+
+<h3>Características al nacimiento</h3>
+
+<div class="field">
+<label for="edad_gestacional">
+Edad gestacional al nacer *
+</label>
+<input
+  id="edad_gestacional"
+  name="edad_gestacional"
+  type="text"
+  pattern="(0[0-9]|[12][0-9]|3[0-2])[+][0-6]"
+  placeholder="28+4"
+  required
+>
+<small>
+Formato semanas+días, hasta 32+6 semanas.
+</small>
+</div>
+
+<div class="field">
+<label for="peso_nacimiento">
+Peso al nacimiento en gramos *
+</label>
+<input
+  id="peso_nacimiento"
+  name="peso_nacimiento"
+  type="number"
+  min="1"
+  max="1500"
+  step="1"
+  required
+>
+</div>
+
+<div class="field">
+<label for="mes_anio_nacimiento">
+Mes y año de nacimiento *
+</label>
+
+<select
+  id="mes_anio_nacimiento"
+  name="mes_anio_nacimiento"
+  required
+>
+<option value="">Seleccionar...</option>
+</select>
+
+<small>
+Desde enero de 2024 hasta diciembre de 2025.
+</small>
+</div>
+
+<h3>Días desde el ingreso</h3>
+
+<p>
+El valor 0 corresponde al mismo día del ingreso.
+Los datos opcionales desconocidos deben quedar vacíos.
+</p>
+
+<div id="dayFields"></div>
+<div id="durationField"></div>
+
+<p id="submitError" class="error" role="alert" hidden></p>
+
+<div class="actions">
+<button id="back3" type="button" data-back="2">
+Atrás
+</button>
+<button id="submitButton" type="submit">
+Enviar registro
+</button>
+</div>
+
+</form>
+</section>
+
+<!-- PANTALLA 4: Confirmación -->
+<section class="card" id="screen4" hidden>
+
+<h2>Registro enviado correctamente</h2>
+
+<p>
+Código de estudio registrado:
+<strong id="savedCode"></strong>
+</p>
+
+<p>
+Comprueba la nueva fila en el Table Editor de Supabase.
+</p>
+
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+// 1. CONFIGURACIÓN DE SUPABASE.
+// Sustituir los dos valores entre comillas.
+// No utilizar claves secret ni service_role.
+
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICA";
+
+const TABLE = "registros-neonatales";
+
+const byId = id => document.getElementById(id);
+
+// 2. OPCIONES Y VARIABLES DEL DICCIONARIO.
+
+const evidenceOptions = [
+  [0, "No recibió"],
+  [1, "Recibió"],
+  [9, "Indeterminado"]
+];
+
+const selectFields = [
+  [
+    "suplementacion_probioticos",
+    "Suplementación con probióticos",
+    evidenceOptions
+  ],
+  [
+    "terapia_de_calostro",
+    "Cumplimiento del protocolo estándar de calostroterapia de 24 dosis",
+    [
+      [0, "No recibió"],
+      [1, "Incompleta (1–23 dosis)"],
+      [2, "Completa (24 dosis)"],
+      [8, "Recibió, pero se desconoce si completó el protocolo"],
+      [9, "Indeterminado"]
+    ]
+  ],
+  [
+    "fortificacion_lactea",
+    "Administración de fortificante bovino en la leche humana",
+    evidenceOptions
+  ],
+  [
+    "leche_materna_propia",
+    "Administración de leche materna propia",
+    evidenceOptions
+  ],
+  [
+    "leche_humana_donada",
+    "Administración de leche humana donada",
+    evidenceOptions
+  ],
+  [
+    "formula_prematuros",
+    "Administración de fórmula para prematuros",
+    evidenceOptions
+  ],
+  [
+    "ecn",
+    "Diagnóstico de ECN en estadio II o superior de Bell",
+    [
+      [0, "No presentó"],
+      [1, "Presentó"],
+      [9, "Indeterminado"]
+    ]
+  ]
+];
+
+// 3. VARIABLES TEMPORALES Y SUS DEPENDENCIAS.
+
+const dayFields = [
+  [
+    "dia_inicio_probioticos",
+    "Días hasta la primera administración de probióticos",
+    "suplementacion_probioticos",
+    [1]
+  ],
+  [
+    "dia_diagnostico_ecn",
+    "Días hasta el primer diagnóstico de ECN",
+    "ecn",
+    [1]
+  ],
+  [
+    "dia_inicio_calostro",
+    "Días hasta la primera administración de calostroterapia",
+    "terapia_de_calostro",
+    [1, 2, 8]
+  ],
+  [
+    "dia_inicio_fortificacion",
+    "Días hasta el inicio de la fortificación bovina",
+    "fortificacion_lactea",
+    [1]
+  ],
+  [
+    "dia_inicio_leche_propia",
+    "Días hasta la primera administración de leche materna propia",
+    "leche_materna_propia",
+    [1]
+  ],
+  [
+    "dia_inicio_leche_donada",
+    "Días hasta la primera administración de leche humana donada",
+    "leche_humana_donada",
+    [1]
+  ],
+  [
+    "dia_inicio_formula",
+    "Días hasta la primera administración de fórmula",
+    "formula_prematuros",
+    [1]
+  ]
+];
+
+// 4. GENERACIÓN DE LOS CAMPOS.
+
+function createField(name, label, control, help, required) {
+
+  const div = document.createElement("div");
+  div.className = "field";
+
+  const lab = document.createElement("label");
+  lab.htmlFor = name;
+  lab.textContent = label + (required ? " *" : "");
+
+  control.id = name;
+  control.name = name;
+  control.required = required;
+
+  div.append(lab, control);
+
+  if (help) {
+    const hint = document.createElement("small");
+    hint.textContent = help;
+    div.append(hint);
+  }
+
+  return div;
+}
+
+for (const [name, label, options] of selectFields) {
+
+  const select = document.createElement("select");
+
+  select.append(new Option("Seleccionar...", ""));
+
+  for (const [value, description] of options) {
+    select.append(
+      new Option(value + " = " + description, String(value))
+    );
+  }
+
+  const destination = name === "ecn"
+    ? "outcomeField"
+    : "exposureFields";
+
+  byId(destination).append(
+    createField(name, label, select, "", true)
+  );
+}
+
+// Meses permitidos: enero 2024 a diciembre 2025.
+
+const months = [
+  "Enero", "Febrero", "Marzo", "Abril",
+  "Mayo", "Junio", "Julio", "Agosto",
+  "Septiembre", "Octubre", "Noviembre", "Diciembre"
+];
+
+for (const year of [2024, 2025]) {
+
+  for (let i = 0; i < 12; i++) {
+
+    const month = String(i + 1).padStart(2, "0");
+
+    byId("mes_anio_nacimiento").append(
+      new Option(months[i] + " " + year, year + "-" + month)
+    );
+  }
+}
+
+// Campos de días: enteros no negativos.
+
+function integerInput() {
+
+  const input = document.createElement("input");
+
+  input.type = "number";
+  input.min = "0";
+  input.step = "1";
+
+  return input;
+}
+
+for (const [name, label] of dayFields) {
+
+  byId("dayFields").append(
+    createField(
+      name,
+      label,
+      integerInput(),
+      "Opcional. Dejar vacío si no corresponde o no consta.",
+      false
+    )
+  );
+}
+
+byId("durationField").append(
+  createField(
+    "dias_hospitalizacion",
+    "Días de hospitalización en Neonatología",
+    integerInput(),
+    "Opcional. Incluye hospitalizaciones que finalicen durante 2026.",
+    false
+  )
+);
+
+// 5. VALIDACIÓN DE COHERENCIA.
+
+function syncDays() {
+
+  for (const [name, , dependency, allowed] of dayFields) {
+
+    const select = byId(dependency);
+
+    const field = byId(name);
+
+    const applies =
+      select.value !== "" &&
+      allowed.includes(Number(select.value));
+
+    field.disabled = !applies;
+
+    if (!applies) {
+      field.value = "";
+      field.setCustomValidity("");
+    }
+  }
+}
+
+for (const [name] of selectFields) {
+
+  byId(name).addEventListener("change", syncDays);
+}
+
+syncDays();
+
+function validateChronology() {
+
+  const duration = byId("dias_hospitalizacion").value;
+
+  for (const [name] of dayFields) {
+
+    const input = byId(name);
+
+    input.setCustomValidity("");
+
+    if (
+      duration !== "" &&
+      input.value !== "" &&
+      Number(input.value) > Number(duration)
+    ) {
+
+      input.setCustomValidity(
+        "El día registrado no puede superar los días de hospitalización."
+      );
+    }
+  }
+}
+
+byId("dataForm").addEventListener(
+  "input",
+  validateChronology
+);
+
+// 6. NAVEGACIÓN ENTRE PANTALLAS.
+
+function showScreen(number) {
+
+  for (let i = 1; i <= 4; i++) {
+    byId("screen" + i).hidden = i !== number;
+  }
+
+  window.scrollTo(0, 0);
+}
+
+byId("consentimiento").addEventListener(
+  "change",
+  () => {
+    byId("next1").disabled =
+      !byId("consentimiento").checked;
+  }
+);
+
+byId("next1").addEventListener(
+  "click",
+  () => {
+    if (byId("consentimiento").checked) {
+      showScreen(2);
+    }
+  }
+);
+
+byId("codeForm").addEventListener(
+  "submit",
+  event => {
+    event.preventDefault();
+
+    if (event.target.reportValidity()) {
+      showScreen(3);
+    }
+  }
+);
+
+for (const button of document.querySelectorAll("[data-back]")) {
+
+  button.addEventListener(
+    "click",
+    () => showScreen(Number(button.dataset.back))
+  );
+}
+
+// 7. PREPARACIÓN DE LOS DATOS PARA SUPABASE.
+
+function getPayload() {
+
+  const payload = {
+    consentimiento: true,
+    codigo: byId("codigo").value
+  };
+
+  for (const [name] of selectFields) {
+
+    payload[name] = Number(byId(name).value);
+  }
+
+  payload.edad_gestacional =
+    byId("edad_gestacional").value;
+
+  payload.peso_nacimiento =
+    Number(byId("peso_nacimiento").value);
+
+  payload.mes_anio_nacimiento =
+    byId("mes_anio_nacimiento").value;
+
+  for (const [name] of dayFields) {
+
+    const value = byId(name).value;
+
+    payload[name] =
+      value === "" ? null : Number(value);
+  }
+
+  const duration =
+    byId("dias_hospitalizacion").value;
+
+  payload.dias_hospitalizacion =
+    duration === "" ? null : Number(duration);
+
+  return payload;
+}
+
+// 8. ENVÍO DEL REGISTRO.
+// Se inserta una fila, sin solicitar lectura de los datos.
+
+let sending = false;
+let submitted = false;
+let client = null;
+
+function showError(message) {
+
+  byId("submitError").textContent = message;
+  byId("submitError").hidden = false;
+}
+
+byId("dataForm").addEventListener(
+  "submit",
+  async event => {
+
+    event.preventDefault();
+
+    if (sending || submitted) return;
+
+    byId("submitError").hidden = true;
+
+    syncDays();
+    validateChronology();
+
+    if (!event.target.reportValidity()) return;
+
+    if (
+      !byId("consentimiento").checked ||
+      !byId("codeForm").checkValidity()
+    ) {
+
+      showError(
+        "Completa la información y el código de estudio."
+      );
+
+      return;
+    }
+
+    if (
+      SUPABASE_URL === "https://hvziydpluqyekkyzdsui.supabase.co" ||
+      SUPABASE_ANON_KEY === "sb_publishable__UmZAPGE_gv0n6LUT49qAQ_FjJDYZ8s"
+    ) {
+
+      showError(
+        "Falta configurar la URL y la clave pública de Supabase."
+      );
+
+      return;
+    }
+
+    if (SUPABASE_ANON_KEY.startsWith("sb_secret_")) {
+
+      showError(
+        "Utiliza únicamente la clave pública de Supabase."
+      );
+
+      return;
+    }
+
+    if (!window.supabase?.createClient) {
+
+      showError(
+        "No se ha podido cargar Supabase. Comprueba tu conexión."
+      );
+
+      return;
+    }
+
+    sending = true;
+
+    byId("submitButton").disabled = true;
+    byId("back3").disabled = true;
+    byId("submitButton").textContent = "Enviando...";
+
+    const payload = getPayload();
+
+    try {
+
+      if (!client) {
+
+        client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY,
+          {
+            auth: {
+              persistSession: false,
+              autoRefreshToken: false,
+              detectSessionInUrl: false
+            }
+          }
+        );
+      }
+
+      const { error } =
+        await client.from(TABLE).insert(payload);
+
+      if (error) throw error;
+
+      submitted = true;
+
+      byId("savedCode").textContent = payload.codigo;
+
+      showScreen(4);
+
+    } catch (error) {
+
+      if (error.code === "23505") {
+
+        showError(
+          "Este código de estudio ya existe. Introduce un código diferente."
+        );
+
+      } else {
+
+        showError(
+          "No se ha confirmado el envío. Los datos se conservan para reintentar." +
+          (error.message ? "\nDetalle: " + error.message : "")
+        );
+      }
+
+    } finally {
+
+      sending = false;
+
+      if (!submitted) {
+
+        byId("submitButton").disabled = false;
+        byId("back3").disabled = false;
+
+        byId("submitButton").textContent =
+          "Enviar registro";
+      }
+    }
+  }
+);
+</script>
+</body>
+</html>
