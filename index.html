@@ -275,9 +275,9 @@ Comprueba la nueva fila en el Table Editor de Supabase.
 // Sustituir los dos valores entre comillas.
 // No utilizar claves secret ni service_role.
 
-const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_URL = "https://hvziydpluqyekkyzdsui.supabase.co";
 
-const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICA";
+const SUPABASE_ANON_KEY = "sb_publishable__UmZAPGE_gv0n6LUT49qAQ_FjJDYZ8s";
 
 const TABLE = "registros-neonatales";
 
@@ -675,8 +675,8 @@ byId("dataForm").addEventListener(
     }
 
     if (
-      SUPABASE_URL === "https://hvziydpluqyekkyzdsui.supabase.co" ||
-      SUPABASE_ANON_KEY === "sb_publishable__UmZAPGE_gv0n6LUT49qAQ_FjJDYZ8s"
+      SUPABASE_URL === "PEGA_AQUI_TU_PROJECT_URL" ||
+      SUPABASE_ANON_KEY === "PEGA_AQUI_TU_CLAVE_PUBLICA"
     ) {
 
       showError(
